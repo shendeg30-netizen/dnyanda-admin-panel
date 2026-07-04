@@ -3,6 +3,15 @@ import { ref, onValue, set, update } from "firebase/database";
 import { db } from "../firebase";
 import { Calendar, Download, RefreshCw, Edit2, Save, CheckSquare } from "lucide-react";
 
+// Convert YYYY-MM-DD to DD-MM-YYYY
+function toDatabaseDate(dateStr) {
+  if (!dateStr) return "";
+  const parts = dateStr.split("-");
+  if (parts.length !== 3) return dateStr;
+  if (parts[0].length === 2 && parts[2].length === 4) return dateStr;
+  return `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+
 export default function AttendanceView({ initialCategory }) {
   const [students, setStudents] = useState([]);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
@@ -60,8 +69,9 @@ export default function AttendanceView({ initialCategory }) {
 
   // Map students to their attendance status for the selected date and category
   const mappedRecords = students.map(student => {
+    const dbDate = toDatabaseDate(selectedDate);
     const record = attendanceRecords.find(r => 
-      r.date === selectedDate && 
+      r.date === dbDate && 
       r.studentId === student.id && 
       r.type === selectedCategory
     );
@@ -118,9 +128,10 @@ export default function AttendanceView({ initialCategory }) {
 
   const handleMarkStatus = async (studentId, statusValue) => {
     try {
-      const recordId = `${selectedDate}_${studentId}_${selectedCategory}`;
+      const dbDate = toDatabaseDate(selectedDate);
+      const recordId = `${dbDate}_${studentId}_${selectedCategory}`;
       await set(ref(db, `attendance/${recordId}`), {
-        date: selectedDate,
+        date: dbDate,
         studentId,
         type: selectedCategory,
         status: statusValue
@@ -135,10 +146,11 @@ export default function AttendanceView({ initialCategory }) {
     if (students.length === 0) return;
     try {
       const updates = {};
+      const dbDate = toDatabaseDate(selectedDate);
       students.forEach(student => {
-        const recordId = `${selectedDate}_${student.id}_${selectedCategory}`;
+        const recordId = `${dbDate}_${student.id}_${selectedCategory}`;
         updates[`attendance/${recordId}`] = {
-          date: selectedDate,
+          date: dbDate,
           studentId: student.id,
           type: selectedCategory,
           status: "PRESENT"

@@ -4,6 +4,15 @@ import { db } from "../firebase";
 import { FileText, Download, Calendar, Filter } from "lucide-react";
 import jsPDF from "jspdf";
 
+// Convert YYYY-MM-DD to DD-MM-YYYY
+function toDatabaseDate(dateStr) {
+  if (!dateStr) return "";
+  const parts = dateStr.split("-");
+  if (parts.length !== 3) return dateStr;
+  if (parts[0].length === 2 && parts[2].length === 4) return dateStr;
+  return `${parts[2]}-${parts[1]}-${parts[0]}`;
+}
+
 export default function ReportsView() {
   const [students, setStudents] = useState([]);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
@@ -97,10 +106,11 @@ export default function ReportsView() {
     };
 
     dateList.forEach(date => {
+      const dbDate = toDatabaseDate(date);
       categoriesToProcess.forEach(cat => {
         students.forEach(student => {
           const record = attendanceRecords.find(r => 
-            r.date === date && 
+            r.date === dbDate && 
             r.studentId === student.id && 
             r.type === cat
           );
