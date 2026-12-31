@@ -60,7 +60,7 @@ function getAccessToken(serviceAccount) {
   });
 }
 
-export default async function handler(req, res) {
+export async function sendFcmToTopic(req, res, topic = 'students') {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
@@ -97,7 +97,7 @@ export default async function handler(req, res) {
     // Prepare the FCM V1 API payload
     const fcmPayload = {
       message: {
-        topic: 'students',
+        topic,
         notification: {
           title: title,
           body: body
@@ -144,4 +144,8 @@ export default async function handler(req, res) {
     console.error(err);
     return res.status(500).json({ error: 'Server error: ' + err.message });
   }
+}
+
+export default async function handler(req, res) {
+  return sendFcmToTopic(req, res, 'students');
 }
