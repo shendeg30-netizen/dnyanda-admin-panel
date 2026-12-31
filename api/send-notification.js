@@ -103,8 +103,10 @@ export async function sendFcmToTopic(req, res, topic = 'students') {
           body: body
         },
         android: {
+          priority: 'high',
           notification: {
-            sound: 'default'
+            channel_id: 'DNYANDA_ALERTS_V2',
+            sound: 'dnyanda_alert'
           }
         }
       }
